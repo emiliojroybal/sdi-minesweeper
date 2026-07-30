@@ -1,3 +1,9 @@
+#game-board-cells {
+  display: flex;
+  flex-direction: column;
+  width: auto
+}
+
 .game-board-row {
   display: flex;
   flex-direction: row;
@@ -10,5 +16,12 @@
   text-align: center;
   justify-content: center;
   align-items: center;
+}
+
+.game-board-cell[data-cellhidden=false] {
   background-color: darkgray;
+}
+
+.game-board-cell[data-cellhidden=true] {
+  background-color: rgb(43, 43, 43);
 }

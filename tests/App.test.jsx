@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "../src/App";
 import GameBoardCell from "../src/GameBoardCell";
+import { BrowserRouter } from "react-router-dom";
 import { describe, beforeEach, test, expect, vi } from "vitest";
 
 const testBoard = [
@@ -33,11 +34,15 @@ const testBoard = [
 
 describe("Main page and board", () => {
 
-    const testAdjacencyMatrix = [];
-    testBoard.for
+    beforeEach(async () => {
+        render(
+            <BrowserRouter>
+                <App initialBoard={[...testBoard]}/>
+            </BrowserRouter>
+        )
 
-    beforeEach(() => {
-        render(<App initialBoard={[...testBoard]}/>);
+        const startButton = await screen.findByText("Start!");
+        fireEvent.click(startButton);
     })
 
     test("Renders the App and shows title", async () => {
@@ -52,6 +57,7 @@ describe("Main page and board", () => {
     });
 
     test("Displays 4x4 game board", async () => {
+
         expect(screen.getByRole('game-board')).toBeInTheDocument()
 
         expect(screen.getAllByRole('game-board-cell').length).toBe(16);
@@ -63,7 +69,6 @@ describe("Main page and board", () => {
         let numMines = 0;
         boardCells.forEach((cell) => {
             fireEvent.click(cell);
-            console.log("Cell text = " + cell.textContent);
             if (cell.textContent == "mine") {
                 numMines += 1;
             }
@@ -87,7 +92,11 @@ describe("Main page and board", () => {
 describe("Board Cell Logic", () => {
 
     beforeEach(() => {
-        render(<App initialBoard={[...testBoard]}/>);
+        render(
+            <BrowserRouter>
+                <App initialBoard={[...testBoard]}/>
+            </BrowserRouter>
+        )
     })
 
     test("Clicking on cell unhides it", async () => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import GameBoardCell from "./GameBoardCell";
 import GameBoardContext from "./GameBoardContext";
+import { useNavigate } from "react-router-dom";
 
 let adjacencyMatrix = [];
 let adjacencyMatrixMineLocations = [];
@@ -143,14 +144,15 @@ function getConnectingNoMineCells(board, currentCell, connectingNoMineCells = []
     return connectingNoMineCells;
 }
 
-export default function GameBoard({ initialBoard }) {
+export default function GameBoard({ initialBoard, boardLength, boardWidth }) {
 
     const [ gameBoard, setGameBoard ] = useState([]);
     const [ selectedCellAdjacencyMatrixLocation, setSelectedCellAdjacencyMatrixLocation ] = useState(null);
     const [ cellsToRefresh, setCellsToRefresh ] = useState([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
-        const newGameBoard = (initialBoard ?? createNewBoard(10, 10))
+        const newGameBoard = (initialBoard ?? createNewBoard(boardLength, boardWidth))
         const [ newComponetizedGameBoard, newAdjacencyMatrix, newAdjacencyMatrixMineLocations ] = getComponetizedBoard(newGameBoard);
         adjacencyMatrix = newAdjacencyMatrix;
         adjacencyMatrixMineLocations = newAdjacencyMatrixMineLocations;
@@ -167,6 +169,7 @@ export default function GameBoard({ initialBoard }) {
 
     return (
         <GameBoardContext.Provider value={valueObject}>
+            <button id="game-board-new-game-button" onClick={() => navigate("/")}>New Game</button>
             <section role="game-board">
                 <h2>Game Board</h2>
                 <div id='game-board-cells'>

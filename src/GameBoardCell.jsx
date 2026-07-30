@@ -1,5 +1,6 @@
 import { useState, useContext, useEffect } from "react";
 import GameBoardContext from "./GameBoardContext";
+import mineImage from "./assets/mine.png"
 
 export default function GameBoardCell(props) {
 
@@ -7,7 +8,7 @@ export default function GameBoardCell(props) {
     const nearbyMines = props.nearbyMines;
     const adjacencyMatrixLocation = props.adjacencyMatrixLocation;
     const [ hidden, setHidden ] = useState(true);
-    const printValue = (mine ? "mine" : nearbyMines ? nearbyMines : '');
+    const printValue = (mine ? <img className='game-board-cell' src={mineImage} alt="mine"/> : nearbyMines ? nearbyMines : "");
 
     const { adjacencyMatrix, cellsToRefresh, setSelectedCellAdjacencyMatrixLocation } = useContext(GameBoardContext);
 
@@ -26,6 +27,6 @@ export default function GameBoardCell(props) {
     }
 
     return (
-        <button className='game-board-cell' role='game-board-cell' onClick={() => {handleClick()}}>{hidden ? "hidden" : printValue}</button>
+        <button className='game-board-cell' role='game-board-cell' data-cellhidden={hidden} onClick={() => {handleClick()}}>{hidden ? "" : printValue}</button>
     )
 }
