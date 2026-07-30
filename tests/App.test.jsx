@@ -4,61 +4,40 @@ import App from "../src/App";
 import GameBoardCell from "../src/GameBoardCell";
 import { describe, beforeEach, test, expect, vi } from "vitest";
 
-let createNewBoardMock;
-let displayBoardMock;
-
 const testBoard = [
             [
-                <GameBoardCell mine={false} nearbyMines={1}/>,
-                <GameBoardCell mine={true} nearbyMines={0}/>,
-                <GameBoardCell mine={false} nearbyMines={2}/>,
-                <GameBoardCell mine={false} nearbyMines={1}/>,
+                {mine: false, nearbyMines: 1},
+                {mine: true, nearbyMines: 0},
+                {mine: false, nearbyMines: 2},
+                {mine: false, nearbyMines: 1},
             ],
             [
-                <GameBoardCell mine={false} nearbyMines={2}/>,
-                <GameBoardCell mine={false} nearbyMines={1}/>,
-                <GameBoardCell mine={false} nearbyMines={3}/>,
-                <GameBoardCell mine={true} nearbyMines={0}/>,
+                {mine: false, nearbyMines: 1},
+                {mine: false, nearbyMines: 1},
+                {mine: false, nearbyMines: 2},
+                {mine: true, nearbyMines: 0},
             ],
             [
-                <GameBoardCell mine={false} nearbyMines={1}/>,
-                <GameBoardCell mine={true} nearbyMines={0}/>,
-                <GameBoardCell mine={false} nearbyMines={2}/>,
-                <GameBoardCell mine={false} nearbyMines={1}/>,
+                {mine: false, nearbyMines: 0},
+                {mine: false, nearbyMines: 0},
+                {mine: false, nearbyMines: 1},
+                {mine: false, nearbyMines: 1},
             ],
             [
-                <GameBoardCell mine={false} nearbyMines={1}/>,
-                <GameBoardCell mine={false} nearbyMines={1}/>,
-                <GameBoardCell mine={false} nearbyMines={1}/>,
-                <GameBoardCell mine={false} nearbyMines={0}/>,
+                {mine: false, nearbyMines: 0},
+                {mine: false, nearbyMines: 0},
+                {mine: false, nearbyMines: 0},
+                {mine: false, nearbyMines: 0},
             ]
 ]
 
 describe("Main page and board", () => {
 
+    const testAdjacencyMatrix = [];
+    testBoard.for
+
     beforeEach(() => {
-        createNewBoardMock = vi.fn();
-        createNewBoardMock.mockReturnValue(testBoard)
-        vi.stubGlobal("createNewBoard", createNewBoardMock);
-
-        displayBoardMock = vi.fn();
-        displayBoardMock.mockReturnValue([
-            <div className='game-board-row'>
-                {testBoard[0]}
-            </div>,
-            <div className='game-board-row'>
-                {testBoard[1]}
-            </div>,
-            <div className='game-board-row'>
-                {testBoard[2]}
-            </div>,
-            <div className='game-board-row'>
-                {testBoard[3]}
-            </div>
-        ])
-        vi.stubGlobal("displayBoard", displayBoardMock);
-
-        render(<App />);
+        render(<App initialBoard={[...testBoard]}/>);
     })
 
     test("Renders the App and shows title", async () => {
@@ -78,30 +57,29 @@ describe("Main page and board", () => {
         expect(screen.getAllByRole('game-board-cell').length).toBe(16);
     })
 
-    test("Places 10 mines on the board", async () => {
+    test("Places 2 mines on the board", async () => {
         const boardCells = await screen.findAllByText('hidden');
         
         let numMines = 0;
-        for (let i = 0; i < boardCells.length; i++) {
-            const boardRow = within(boardCells[i]).getAllByText('hidden');
-            for (let j = 0; j < boardRow.length; j++) {
-                fireEvent.click(boardRow[j]);
-                if (boardRow[j].textContent == "mine") {
-                    numMines += 1;
-                }
+        boardCells.forEach((cell) => {
+            fireEvent.click(cell);
+            console.log("Cell text = " + cell.textContent);
+            if (cell.textContent == "mine") {
+                numMines += 1;
             }
-        }
+        })
 
-        expect(numMines).toBe(10);
+        expect(numMines).toBe(2);
     })
 
     test("Clicking cells with no adjacent mine cells reveal all connecting non-mine cells", async () => {
         const boardCells = await screen.findAllByText('hidden');
 
-        const firstCell = within(boardCells[0])[0]
-        fireEvent.click(firstCell);
+        const emptyCells = [8, 9, 12, 13, 14, 15]
+        const emptyCell = boardCells[15];
+        fireEvent.click(emptyCell);
 
-
+        emptyCells.forEach((cellNumber) => {expect(boardCells[cellNumber].textContent).toBe('');})
 
     })
 })
@@ -109,7 +87,7 @@ describe("Main page and board", () => {
 describe("Board Cell Logic", () => {
 
     beforeEach(() => {
-        render(<App />);
+        render(<App initialBoard={[...testBoard]}/>);
     })
 
     test("Clicking on cell unhides it", async () => {
@@ -118,6 +96,6 @@ describe("Board Cell Logic", () => {
         expect(boardCells[0].textContent).toBe('hidden');
         fireEvent.click(boardCells[0]);
 
-        expect(boardCells[0].textContent).oneOf(['', 'mine']);
+        expect(boardCells[0].textContent).oneOf(['', 'mine', '1', '2', '3', '4', '5', '6', '7', '8']);
     })
 })
